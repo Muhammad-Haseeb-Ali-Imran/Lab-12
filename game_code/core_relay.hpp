@@ -164,4 +164,9 @@ public:
     void clearPlan(int robotIdx);
     void buildExecutionQueues();
     void resetSimulation(bool preservePlans);
+
+    // Task 3: Simulation Tick Execution
+    void addLog(int t, const std::string& msg, bool blocked = false, Pos bTile = Pos(-1, -1));
+    void printTickStateSummary() const;
+    void stepTick(bool printConsole = false);
 };
