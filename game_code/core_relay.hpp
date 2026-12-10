@@ -6,6 +6,7 @@
 #include <array>
 #include <cstdint>
 #include <queue>
+#include <random>
 #include <string>
 #include <vector>
 
@@ -113,6 +114,14 @@ struct LevelState {
         : rows(7), cols(7), coreCollected(false), cartFrozen(false), gateOpen(false) {}
 };
 
+struct MazeCarveResult {
+    LevelState mazeLvl;
+    int visitedRooms = 0;
+    int carvedPassages = 0;
+    int reachableFloors = 0;
+    bool valid = false;
+};
+
 // Coordinate formatting helpers (e.g., [2][0] -> "A3")
 std::string posToCoord(Pos p);
 Pos coordToPos(const std::string& s);
@@ -169,6 +178,10 @@ public:
     void addLog(int t, const std::string& msg, bool blocked = false, Pos bTile = Pos(-1, -1));
     void printTickStateSummary() const;
     void stepTick(bool printConsole = false);
+
+    // Task 5: Seed Parsing & Iterative DFS Maze Carving
+    uint32_t parseSeedInput();
+    MazeCarveResult carveMazeDFS(int N, std::mt19937& rng) const;
 };
 
 // Task 4: Console Verification Suite
