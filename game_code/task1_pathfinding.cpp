@@ -185,10 +185,8 @@ vector<Pos> CoreRelayGame::getReachableFloors(const LevelState& lvl, Pos start, 
 // Fixed Training Map Setup using instructor's relay::trainingLevel()
 void CoreRelayGame::loadFixedMap() {
     initialLevel = fromRelayLevel(relay::trainingLevel());
-    current = initialLevel;
     maxTicks = relay::tickLimit;
-    tick = 0;
-    status = SimStatus::Planning;
+    resetSimulation(false);
     genStatusMsg = "Loaded Fixed Training Map (5x5)";
     genFailedLast = false;
 }

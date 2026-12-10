@@ -153,4 +153,15 @@ public:
                               bool blockClosedGate = false, bool ignoreOccupants = true) const;
     std::vector<Pos> getReachableFloors(const LevelState& lvl, Pos start, bool blockClosedGate) const;
     void loadFixedMap();
+
+    // Task 2: Editable Plans & Execution Queue Building
+    void loadRelayLevelAndPlans(const relay::Level& rLvl, const relay::Plans& rPlans);
+    void loadReferencePlan();
+    void loadBrokenDemoPlan();
+    Pos getPlannedEndpoint(int robotIdx) const;
+    bool appendWaypoint(int robotIdx, Pos goal);
+    void appendWait(int robotIdx);
+    void clearPlan(int robotIdx);
+    void buildExecutionQueues();
+    void resetSimulation(bool preservePlans);
 };
