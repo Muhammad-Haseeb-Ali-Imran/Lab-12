@@ -170,3 +170,6 @@ public:
     void printTickStateSummary() const;
     void stepTick(bool printConsole = false);
 };
+
+// Task 4: Console Verification Suite
+void runConsoleVerification();
