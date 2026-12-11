@@ -204,3 +204,7 @@ Pos handleBoardClickInput(CoreRelayGame& game, Vector2 mousePos,
 void drawHeaderBar(CoreRelayGame& game, int screenW);
 void drawGameBoard(CoreRelayGame& game, Pos hoverTile, float pulse,
                    int boardOriginX, int boardOriginY, int maxBoardPx);
+
+// Task 9: Right Panel Controls, Command Queues & Telemetry Diagnostics
+void drawRightPanel(CoreRelayGame& game, Vector2 mousePos,
+                    int panelX, int panelW, Rectangle panelSeedBox);
