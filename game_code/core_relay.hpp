@@ -189,3 +189,11 @@ public:
 
 // Task 4: Console Verification Suite
 void runConsoleVerification();
+
+// Task 7: UI Helpers & Start Menu Screen
+std::string fitTextEnd(const std::string& text, int fontSize, int maxWidth);
+std::string fitTextFront(const std::string& text, int fontSize, int maxWidth);
+bool drawStyledButton(Rectangle rect, const char* label, Color bg, bool enabled = true);
+void drawPanelCard(Rectangle rect, const char* headerTitle);
+void handleSeedTextInput(CoreRelayGame& game, Rectangle seedBox);
+void drawStartMenu(CoreRelayGame& game, int screenW, int screenH);
