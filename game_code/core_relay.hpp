@@ -197,3 +197,10 @@ bool drawStyledButton(Rectangle rect, const char* label, Color bg, bool enabled 
 void drawPanelCard(Rectangle rect, const char* headerTitle);
 void handleSeedTextInput(CoreRelayGame& game, Rectangle seedBox);
 void drawStartMenu(CoreRelayGame& game, int screenW, int screenH);
+
+// Task 8: Board Rendering, Route Overlays & Click Planning
+Pos handleBoardClickInput(CoreRelayGame& game, Vector2 mousePos,
+                          int boardOriginX, int boardOriginY, int maxBoardPx);
+void drawHeaderBar(CoreRelayGame& game, int screenW);
+void drawGameBoard(CoreRelayGame& game, Pos hoverTile, float pulse,
+                   int boardOriginX, int boardOriginY, int maxBoardPx);
