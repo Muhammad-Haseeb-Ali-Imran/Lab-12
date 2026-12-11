@@ -182,6 +182,9 @@ public:
     // Task 5: Seed Parsing & Iterative DFS Maze Carving
     uint32_t parseSeedInput();
     MazeCarveResult carveMazeDFS(int N, std::mt19937& rng) const;
+
+    // Task 6: Objective Placement & Instructor Replay Validation
+    bool generateSeededLevel(uint32_t seed, int gridSize = 7, bool forceReject = false);
 };
 
 // Task 4: Console Verification Suite

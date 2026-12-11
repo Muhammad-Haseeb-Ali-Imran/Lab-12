@@ -4,10 +4,10 @@
 
 using namespace std;
 
-// Console Verification Suite (Task 4)
+// Console Verification Suite (Tasks 4, 5, 6)
 void runConsoleVerification() {
     cout << "\n======================================================\n";
-    cout << "TASK 4 CONSOLE VERIFICATION TRACES\n";
+    cout << "TASK 4, 5 & 6 CONSOLE VERIFICATION TRACES\n";
     cout << "======================================================\n";
 
     auto setupSuccessfulPlan = [](CoreRelayGame& g) {
@@ -72,5 +72,22 @@ void runConsoleVerification() {
         size_t after = g.initialLevel.robots[2].editablePlan.size();
         cout << "Append C2 accepted? " << (ok ? "YES" : "NO")
              << " | Runner plan length before=" << before << ", after=" << after << "\n";
+    }
+    {
+        cout << "\n--- 7. Tasks 5 & 6: Seeded Generation, Determinism & Exhaustion ---\n";
+        CoreRelayGame g1(false);
+        CoreRelayGame g2(false);
+        g1.generateSeededLevel(42, 7, false);
+        g2.generateSeededLevel(42, 7, false);
+        bool identical = (g1.initialLevel.robots[0].startPos == g2.initialLevel.robots[0].startPos &&
+                          g1.initialLevel.robots[1].startPos == g2.initialLevel.robots[1].startPos &&
+                          g1.initialLevel.robots[2].startPos == g2.initialLevel.robots[2].startPos &&
+                          g1.initialLevel.platePos == g2.initialLevel.platePos &&
+                          g1.initialLevel.gatePos == g2.initialLevel.gatePos &&
+                          g1.initialLevel.switchPos == g2.initialLevel.switchPos &&
+                          g1.initialLevel.corePos == g2.initialLevel.corePos &&
+                          g1.initialLevel.exitPos == g2.initialLevel.exitPos);
+        cout << "Determinism check (Seed 42 generated twice): " << (identical ? "IDENTICAL" : "DIFFERENT") << "\n";
+        g1.generateSeededLevel(42, 7, true);
     }
 }
