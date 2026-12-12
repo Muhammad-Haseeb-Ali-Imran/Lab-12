@@ -7,6 +7,16 @@
 
 using namespace std;
 
+namespace {
+Command makeMoveCmd(Pos target) {
+    return Command(CmdType::Move, target);
+}
+
+Command makeWaitCmd() {
+    return Command(CmdType::Wait, Pos(-1, -1));
+}
+} // namespace
+
 // Load a relay::Level and relay::Plans into this simulation instance (for ReplayHooks)
 void CoreRelayGame::loadRelayLevelAndPlans(const relay::Level& rLvl, const relay::Plans& rPlans) {
     initialLevel = fromRelayLevel(rLvl);
@@ -16,11 +26,7 @@ void CoreRelayGame::loadRelayLevelAndPlans(const relay::Level& rLvl, const relay
         vector<Command> out;
         out.reserve(src.size());
         for (const auto& c : src) {
-            if (c.has_value()) {
-                out.push_back(Command(CmdType::Move, Pos(c->row, c->col)));
-            } else {
-                out.push_back(Command(CmdType::Wait, Pos(-1, -1)));
-            }
+            out.push_back(c.has_value() ? makeMoveCmd(Pos(c->row, c->col)) : makeWaitCmd());
         }
         return out;
     };
@@ -47,48 +53,52 @@ void CoreRelayGame::loadBrokenDemoPlan() {
 
 // Task 2: Editable Plans & Queue Building
 Pos CoreRelayGame::getPlannedEndpoint(int robotIdx) const {
-    Pos p = initialLevel.robots[robotIdx].startPos;
-    for (const auto& cmd : initialLevel.robots[robotIdx].editablePlan) {
-        if (cmd.type == CmdType::Move) p = cmd.target;
+    const auto& plan = initialLevel.robots[robotIdx].editablePlan;
+    for (auto it = plan.rbegin(); it != plan.rend(); ++it) {
+        if (it->type == CmdType::Move) {
+            return it->target;
+        }
     }
-    return p;
+    return initialLevel.robots[robotIdx].startPos;
 }
 
 bool CoreRelayGame::appendWaypoint(int robotIdx, Pos goal) {
     if (status != SimStatus::Planning) return false;
+
     Pos start = getPlannedEndpoint(robotIdx);
     if (start == goal) return false;
 
     vector<Pos> route = findPath(initialLevel, start, goal, false, true);
-    if (route.empty()) {
-        return false;
-    }
+    if (route.empty()) return false;
+
+    auto& plan = initialLevel.robots[robotIdx].editablePlan;
+    plan.reserve(plan.size() + route.size());
     for (Pos step : route) {
-        initialLevel.robots[robotIdx].editablePlan.push_back(Command(CmdType::Move, step));
+        plan.push_back(makeMoveCmd(step));
     }
-    current.robots[robotIdx].editablePlan = initialLevel.robots[robotIdx].editablePlan;
+    current.robots[robotIdx].editablePlan = plan;
     return true;
 }
 
 void CoreRelayGame::appendWait(int robotIdx) {
     if (status != SimStatus::Planning) return;
-    initialLevel.robots[robotIdx].editablePlan.push_back(Command(CmdType::Wait, Pos(-1, -1)));
-    current.robots[robotIdx].editablePlan = initialLevel.robots[robotIdx].editablePlan;
+
+    auto& plan = initialLevel.robots[robotIdx].editablePlan;
+    plan.push_back(makeWaitCmd());
+    current.robots[robotIdx].editablePlan = plan;
 }
 
 void CoreRelayGame::clearPlan(int robotIdx) {
     if (status != SimStatus::Planning) return;
+
     initialLevel.robots[robotIdx].editablePlan.clear();
     current.robots[robotIdx].editablePlan.clear();
 }
 
 void CoreRelayGame::buildExecutionQueues() {
     for (int i = 0; i < 3; ++i) {
-        queue<Command> empty;
-        swap(current.robots[i].execQueue, empty);
-        for (const auto& cmd : initialLevel.robots[i].editablePlan) {
-            current.robots[i].execQueue.push(cmd);
-        }
+        const auto& plan = initialLevel.robots[i].editablePlan;
+        current.robots[i].execQueue = queue<Command>(plan.begin(), plan.end());
     }
 }
 
@@ -99,11 +109,21 @@ void CoreRelayGame::resetSimulation(bool preservePlans) {
             savedPlans[i] = initialLevel.robots[i].editablePlan;
         }
     }
+
     current = initialLevel;
-    for (int i = 0; i < 3; ++i) {
-        current.robots[i].editablePlan = savedPlans[i];
-        initialLevel.robots[i].editablePlan = savedPlans[i];
+
+    if (preservePlans) {
+        for (int i = 0; i < 3; ++i) {
+            initialLevel.robots[i].editablePlan = savedPlans[i];
+            current.robots[i].editablePlan = savedPlans[i];
+        }
+    } else {
+        for (int i = 0; i < 3; ++i) {
+            initialLevel.robots[i].editablePlan.clear();
+            current.robots[i].editablePlan.clear();
+        }
     }
+
     tick = 0;
     stepTimer = 0.0f;
     status = SimStatus::Planning;
