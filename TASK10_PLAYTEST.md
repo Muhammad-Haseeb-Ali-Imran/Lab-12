@@ -2,7 +2,7 @@
 
 ## Playtest Observation
 - Started from the broken Engineer plan (`B2 -> A2`, no waits).
-- On Tick 2, the telemetry panel highlighted `Runner at B3 | C3 blocked by closed gate | Move retained` and flashed the blocked tile in red on the board.
+- On Tick 2, the panel highlighted `Runner at B3 | C3 blocked by closed gate | Move retained` and flashed the blocked tile in red on the board.
 - The tester immediately saw that the Engineer left the pressure plate too early, clicked **Reset**, inserted a **+ Wait** step for the Engineer (`B2 -> Wait -> A2`), and completed the mission on Tick 4.
 
 ## Demonstration Checklist
